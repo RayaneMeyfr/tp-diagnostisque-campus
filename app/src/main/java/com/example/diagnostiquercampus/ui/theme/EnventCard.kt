@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -38,7 +39,14 @@ val event = Event(
 )
 
 @Composable
-fun EventCard(event: Event, onClick: () -> Unit, onBook: () -> Unit, modifier: Modifier = Modifier) {
+fun EventCard(
+    event: Event,
+    onClick: () -> Unit,
+    onBook: () -> Unit,
+    isFavorite: Boolean,
+    onFavoriteClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
     Card(onClick = onClick, modifier = modifier) {
         Column(
             modifier = Modifier.padding(16.dp),
@@ -49,8 +57,14 @@ fun EventCard(event: Event, onClick: () -> Unit, onBook: () -> Unit, modifier: M
                 Text(event.category.uppercase())
             }
 
-            Text(event.location ?: "Lieu à confirmer")
+            Text(event.location ?: stringResource(R.string.location_unknown))
 
+            TextButton(onClick = onFavoriteClick) {
+                Text(
+                    if (isFavorite) "Retirer des favoris"
+                    else "Ajouter aux favoris"
+                )
+            }
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -58,14 +72,14 @@ fun EventCard(event: Event, onClick: () -> Unit, onBook: () -> Unit, modifier: M
             ) {
                 if (event.capacity > 0) {
                     TextButton(onClick = onBook) {
-                        Text("Réserver")
+                        Text(stringResource(R.string.book))
                     }
                 }
 
                 Spacer(modifier = Modifier.weight(1f))
 
                 TextButton(onClick = onClick) {
-                    Text("Voir →")
+                    Text(stringResource(R.string.view))
                 }
             }
         }
@@ -124,9 +138,15 @@ private fun EnventCardDetailPreview(){
 @Composable
 private fun EnventCardPreview(){
     EventCard(
-        event,
-        onClick = { Log.d(TAG, "Ouvrir ${event.id}") },
-        onBook = {event.capacity -= 1},
-        Modifier.fillMaxWidth()
+        event = event,
+        onClick = {
+            Log.d(TAG, "Ouvrir ${event.id}")
+        },
+        onBook = {
+            event.capacity -= 1
+        },
+        isFavorite = false,
+        onFavoriteClick = {},
+        modifier = Modifier.fillMaxWidth()
     )
 }
